@@ -1,0 +1,15 @@
+{
+  "_comment": "このファイルを config.json という名前でコピーし、自分の環境に合わせて編集してください。config.json はGitにコミットされません。",
+  "services": {
+    "system1": {
+      "name": "サービス1の表示名(例: 社内ポータル)",
+      "sender_email": "noreply@example.com",
+      "code_pattern": "認証コード[は:\\s]*[「\"]?([A-Za-z0-9]+)[」\"]?"
+    },
+    "system2": {
+      "name": "サービス2の表示名",
+      "sender_email": "auth@example.org",
+      "code_pattern": "ワンタイムパスワード[::]\\s*(\\d{4,8})"
+    }
+  }
+}

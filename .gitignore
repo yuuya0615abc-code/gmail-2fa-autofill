@@ -1,0 +1,13 @@
+# 機密ファイル(絶対にコミットしない)
+credentials.json
+token.json
+
+# 利用者ごとの実設定(メール送信元・対象サイト情報を含むため)
+config.json
+
+# Python
+__pycache__/
+*.pyc
+
+# ローカル設定
+.claude/
