@@ -13,7 +13,9 @@
 window.__twoFaAutoFill = function (config) {
   const {
     serviceName,
-    codeInputSelector,
+    // 省略可。指定すればそちらを優先し、無ければ汎用ディテクタ
+    // (field_detector.js) が認証コード欄を推定する。
+    codeInputSelector = "",
     loginButtonSelectors = [],
     loginButtonTextPattern = /ログイン|送信|認証|次へ|確定|OK/i,
     maxFillAttempts = 10,
@@ -39,8 +41,35 @@ window.__twoFaAutoFill = function (config) {
     return next;
   }
 
+  // 認証コード欄を探す。
+  // 1. サイト固有のセレクタが指定されていればそれを最優先する(従来どおりの動作)
+  // 2. 見つからなければ汎用ディテクタに推定させる
+  //    (shared/js/field_detector.js。辞書は field_rules.js が self.FIELD_RULES に入れる)
   function findCodeInput() {
-    return document.querySelector(codeInputSelector);
+    if (codeInputSelector) {
+      const explicit = document.querySelector(codeInputSelector);
+      if (explicit) return explicit;
+    }
+
+    if (typeof FieldDetector === "undefined" || !self.FIELD_RULES) {
+      if (!codeInputSelector) {
+        console.warn(
+          LOG_PREFIX +
+            " codeInputSelector も汎用ディテクタも使えません。" +
+            "manifest.json の js に field_rules.js と field_detector.js を含めてください。"
+        );
+      }
+      return null;
+    }
+
+    const hit = FieldDetector.findCodeInput(document, self.FIELD_RULES);
+    if (!hit) return null;
+
+    console.log(
+      LOG_PREFIX + " 汎用ディテクタが認証コード欄を推定しました (score=" + hit.score + "): " +
+        hit.reasons.join(", ")
+    );
+    return hit.element;
   }
 
   // 認証コード欄と同じ <form> 内から、それらしいログインボタンを探す。

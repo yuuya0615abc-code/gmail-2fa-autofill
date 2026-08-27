@@ -40,6 +40,15 @@ jobs:
       - name: 抽出エンジンのテスト
         run: python shared/python/test_code_extractor.py
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 認証コード欄ディテクタのテスト
+        # ブラウザ拡張(Chrome/Safari)で共有する判定ロジック。
+        # DOMを使わない記述子ベースなのでNodeだけで回せる。
+        run: node shared/js/test_field_detector.js
+
       - name: shared/ の複製が最新か確認
         # 各プラットフォームのリソースは shared/ からの自動生成物。
         # コピー側だけを編集してしまう事故をここで止める。
@@ -95,8 +104,8 @@ jobs:
           ls -1 "$APP"
           echo "--- $APPEX ---"
           ls -1 "$APPEX"
-          test -f "$APPEX/manifest.json"    || { echo "manifest.json が .appex のルートにありません"; exit 1; }
-          test -f "$APPEX/content.js"       || { echo "content.js が .appex のルートにありません"; exit 1; }
-          test -f "$APPEX/Info.plist"       || { echo "Info.plist がありません"; exit 1; }
+          for f in manifest.json content.js background.js field_detector.js field_rules.js Info.plist; do
+            test -f "$APPEX/$f" || { echo "$f が .appex のルートにありません"; exit 1; }
+          done
           test ! -d "$APPEX/Resources"      || { echo "Resources/ ディレクトリが残っています(バンドル形式を誤認させる)"; exit 1; }
           echo "OK: Safari拡張のリソース配置は正しい"

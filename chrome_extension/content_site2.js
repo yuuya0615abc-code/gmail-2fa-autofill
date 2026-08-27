@@ -9,6 +9,7 @@
 (function () {
   window.__twoFaAutoFill({
     serviceName: "system2",
+    // 省略可。空にすると汎用ディテクタ(field_detector.js)が推定する
     codeInputSelector: 'input[name="twofactorcode"]',
     loginButtonSelectors: ['button[type="submit"]', 'input[type="submit"]'],
     maxSubmitAttempts: 3,

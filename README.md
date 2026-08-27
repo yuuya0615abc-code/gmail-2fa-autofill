@@ -98,12 +98,18 @@ PC起動時に自動起動したい場合は、`start_server_hidden.vbs` のシ�
 
 ### 6. 拡張機能の設定とインストール
 
-対象サイトに合わせて2ファイルを編集します:
+対象サイトに合わせて編集します:
 
 1. `chrome_extension/manifest.json` — `site1.example.com` などのプレースホルダを
    実際の対象サイトのドメインに書き換える(`host_permissions` と `content_scripts` の両方)
-2. `chrome_extension/content_site1.js` — `codeInputSelector` を実サイトの
-   認証コード入力欄に合わせる(ファイル内のコメント参照)
+2. `chrome_extension/content_site1.js` — **`codeInputSelector` は省略できます。**
+   空にすると汎用ディテクタ(`field_detector.js`)が認証コード欄を推定します。
+   まず空で試し、外すサイトだけ実サイトのセレクタを書いてください。
+
+汎用ディテクタは `autocomplete="one-time-code"` / `inputmode="numeric"` /
+name・id・placeholder・ラベルの語 / `maxlength` などから採点し、
+パスワード欄・ユーザー名欄・検索欄・カードのCVV・クーポンコード欄などは
+落とします。判定の詳細と既知の制限は `shared/README.md` を参照してください。
 
 その後、ブラウザにインストールします:
 
@@ -135,18 +141,32 @@ PC起動時に自動起動したい場合は、`start_server_hidden.vbs` のシ�
 ## リポジトリ構成
 
 ```
-shared/                 … 全実装(PC/Android/iOS/ブラウザ拡張)で共有する抽出エンジン
-  rules.default.json    … 汎用検出の辞書。ここを直せば全プラットフォームに効く
+shared/                 … 全実装(PC/Android/iOS/ブラウザ拡張)で共有する部分
+  rules.default.json    … コード抽出の辞書。ここを直せば全プラットフォームに効く
   rules.schema.json     … config.json に書くサイト別ルールの形式
-  testcases.json        … 言語非依存のテストコーパス
-  python/               … 参照実装とテスト
-gmail_code_reader.py    … Gmail接続 + 上記エンジンの呼び出し
+  testcases.json        … コード抽出のテストコーパス(言語非依存)
+  python/               … コード抽出の参照実装とテスト
+  field-rules.default.json … 認証コード入力欄を見分ける辞書
+  field-testcases.json  … 入力欄判定のテストコーパス
+  js/                   … 入力欄判定の実装とテスト(Chrome拡張とSafari拡張で共有)
+scripts/sync_shared.py  … shared/ を各プラットフォームの置き場へ配る
+gmail_code_reader.py    … Gmail接続 + 抽出エンジンの呼び出し
 server_app.py           … ローカルサーバー(拡張機能への受け渡し)
 chrome_extension/       … Chrome / Edge 拡張機能
+ios_app/                … iOS版(詳細は ios_app/README.md)
 ```
 
-抽出パターンを直すときは `shared/testcases.json` にケースを足してから
-`python shared/python/test_code_extractor.py` を通すこと。
+パターンを直すときは、先に `shared/` のテストコーパスにケースを足してから
+実装を直し、両方のテストを通すこと:
+
+```bash
+python shared/python/test_code_extractor.py
+node shared/js/test_field_detector.js
+python scripts/sync_shared.py
+```
+
+`chrome_extension/field_detector.js` と `field_rules.js` は `shared/` からの
+**自動生成物**です。直接編集せず、`shared/` を直して同期してください。
 
 ## 費用について
 

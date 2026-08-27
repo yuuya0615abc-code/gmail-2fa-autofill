@@ -9,13 +9,26 @@ PC版(Python) / Androidアプリ(Kotlin) / iOSアプリ(Swift) / ブラウザ拡
 
 ## ファイル
 
+共有するものは2つある。
+
+1. **コード抽出** … メール本文から認証コードを取り出す(Python / Swift)
+2. **入力欄の判定** … ページ上のどの欄が認証コード欄かを見分ける(JS。Chrome拡張とSafari拡張で共有)
+
 | ファイル | 役割 |
 |---|---|
-| `rules.default.json` | 汎用検出の辞書(キーワード・候補パターン・除外スパン)。**アプリに同梱する** |
+| `rules.default.json` | 抽出の辞書(キーワード・候補パターン・除外スパン)。**アプリに同梱する** |
 | `rules.schema.json` | 利用者が書くサイト別ルールのJSON Schema |
-| `testcases.json` | 全言語共通のテストコーパス。**移植版は必ずこれを読んで通すこと** |
-| `python/code_extractor.py` | 参照実装。アルゴリズムの正はこれ |
+| `testcases.json` | 抽出の全言語共通コーパス。**移植版は必ずこれを読んで通すこと** |
+| `python/code_extractor.py` | 抽出の参照実装。アルゴリズムの正はこれ |
 | `python/test_code_extractor.py` | 上記コーパスを回すテスト |
+| `field-rules.default.json` | 入力欄判定の辞書 |
+| `field-testcases.json` | 入力欄判定のコーパス |
+| `js/field_detector.js` | 入力欄判定の実装 |
+| `js/test_field_detector.js` | 上記コーパスを回すテスト |
+
+`scripts/sync_shared.py` が、これらを各プラットフォームの置き場へ配る
+(iOSのSwift Packageリソース、Chrome拡張、Safari拡張)。配布先は自動生成物なので
+直接編集しないこと。CIが `--check` で食い違いを検出する。
 
 ## アルゴリズム
 
@@ -49,6 +62,40 @@ PC版(Python) / Androidアプリ(Kotlin) / iOSアプリ(Swift) / ブラウザ拡
   複数メールにまたがる選別（どのメールが最新か）は呼び出し側の責務。
 - 除外スパンは日本語・英語のパターンのみ。他言語のメールは誤検出しうる。
 
+## 入力欄の判定（`js/field_detector.js`）
+
+採点はDOMに依存しない純関数 `scoreDescriptor(descriptor, context, rules)` にしてある。
+DOMに触るのは `describeInput` / `findCodeInput` だけなので、ブラウザもjsdomも無しで
+`field-testcases.json` を回して検証できる。
+
+```
+足切り: type が対象外 / 無効・読み取り専用 / 非表示 / 入力済み /
+        autocomplete="current-password"|"new-password"
+加点  : autocomplete="one-time-code" +50 / inputmode=numeric / maxlength 4〜10 /
+        name・id・placeholder・ラベル・aria-label に含まれる語
+減点  : password系・ユーザー名系・検索・郵便番号・電話・生年月日・
+        カード(CVV)・クーポン・CAPTCHA / maxlength が3以下
+構造  : 「入力欄が1つだけでユーザー名欄が無い画面」= 2段階目の確認画面とみなして +25
+```
+
+減点は `group` で打ち消し条件を分けている:
+
+- `password` … 強い正の手がかり **または** 1項目だけの画面なら無視する
+  （認証コード欄が `type="password"` / `name="...passwd"` のサイトが実在するため）
+- `identity` … 強い正の手がかりがあるときだけ無視する
+  （1項目だけでも「ユーザー名だけ入力する画面」がありうるので構造では打ち消さない）
+- `other` … 常に効く
+
+### 入力欄判定の既知の制限（意図的な割り切り）
+
+- **「コード」「code」の語だけでは通さない。** 社員コード・部署コード・言語コードを
+  誤検出するほうが実害が大きいため重みを下げてある。その代わり、
+  `name="code"` しか手がかりが無い欄は、1項目だけの画面でなければ拾えない。
+- **1桁ずつ6個に分かれた入力UIは対象外。** `maxlength` が3以下の欄は減点する。
+  コードを桁ごとに配る処理は未実装。
+- 「セキュリティコード」はクレジットカードのCVVの呼び名でもあるため、
+  `card` / `cvv` の語がある欄は正の手がかりに勝つ重みで落としている。
+
 ## 移植時のルール（重要）
 
 正規表現を4言語で同じ挙動にするため、`rules.default.json` に書く正規表現は
@@ -72,6 +119,7 @@ PC版(Python) / Androidアプリ(Kotlin) / iOSアプリ(Swift) / ブラウザ拡
 
 ```bash
 python shared/python/test_code_extractor.py
+node shared/js/test_field_detector.js
 ```
 
 Kotlin / Swift / JS の移植版も、同じ `testcases.json` を読んで

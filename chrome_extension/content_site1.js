@@ -16,7 +16,9 @@
     // ローカルサーバー側 config.json の services のキーと一致させる
     serviceName: "system1",
 
-    // 認証コード入力欄を特定するCSSセレクタ
+    // 認証コード入力欄を特定するCSSセレクタ。
+    // **省略可**: 空にすると汎用ディテクタ(field_detector.js)が推定する。
+    // まず空で試し、外すサイトだけここに実際のセレクタを書く。
     codeInputSelector: 'input[name="verification_code"]',
 
     // ログインボタンのセレクタ。通常はこのままでよい。

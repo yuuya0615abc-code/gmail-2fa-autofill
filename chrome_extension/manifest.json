@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "2段階認証コード自動入力",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Gmailに届いた認証コードを自動取得し、対象サイトの入力欄に自動入力します。",
   "host_permissions": [
     "http://127.0.0.1:8765/*",
@@ -14,12 +14,22 @@
   "content_scripts": [
     {
       "matches": ["https://site1.example.com/*"],
-      "js": ["content_common.js", "content_site1.js"],
+      "js": [
+        "field_rules.js",
+        "field_detector.js",
+        "content_common.js",
+        "content_site1.js"
+      ],
       "run_at": "document_idle"
     },
     {
       "matches": ["https://site2.example.com/*"],
-      "js": ["content_common.js", "content_site2.js"],
+      "js": [
+        "field_rules.js",
+        "field_detector.js",
+        "content_common.js",
+        "content_site2.js"
+      ],
       "run_at": "document_idle"
     }
   ]

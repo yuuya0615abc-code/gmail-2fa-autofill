@@ -1,0 +1,428 @@
+{
+  "_comment": "認証コード欄ディテクタの共通テストコーパス。shared/js/test_field_detector.js が読む。descriptor は DOM ではなく入力欄の特徴だけを並べたもの。context を省略した場合は複数入力欄のある通常のログイン画面とみなす。",
+  "defaultContext": {
+    "fillableFieldCount": 3,
+    "hasIdentityField": true
+  },
+  "positive": [
+    {
+      "id": "autocomplete-one-time-code",
+      "descriptor": {
+        "type": "text",
+        "name": "code",
+        "autocomplete": "one-time-code"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      },
+      "note": "仕様どおりに指定されていれば一発で確定"
+    },
+    {
+      "id": "name-otp",
+      "descriptor": {
+        "type": "text",
+        "name": "otp",
+        "maxLength": 6
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "placeholder-ja",
+      "descriptor": {
+        "type": "text",
+        "name": "f1",
+        "placeholder": "認証コードを入力してください"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "label-onetime-but-named-password",
+      "descriptor": {
+        "type": "password",
+        "name": "opasswd",
+        "label": "ワンタイムパスワード"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      },
+      "note": "文言が強い手がかりなので name の password 減点を打ち消す"
+    },
+    {
+      "id": "opaque-name-single-field-step",
+      "descriptor": {
+        "type": "password",
+        "name": "q1w2e3"
+      },
+      "context": {
+        "fillableFieldCount": 1,
+        "hasIdentityField": false
+      },
+      "note": "手がかりゼロでも「入力欄1つだけの確認画面」なら拾う"
+    },
+    {
+      "id": "inputmode-numeric",
+      "descriptor": {
+        "type": "text",
+        "name": "code",
+        "inputMode": "numeric",
+        "maxLength": 6
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "tel-verification-code",
+      "descriptor": {
+        "type": "tel",
+        "name": "verification_code"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "security-code-2fa",
+      "descriptor": {
+        "type": "text",
+        "name": "securityCode",
+        "maxLength": 6
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      },
+      "note": "決済のCVVと同名だが card/cvv の語が無いので通す"
+    },
+    {
+      "id": "aria-label-ja",
+      "descriptor": {
+        "type": "text",
+        "name": "x",
+        "ariaLabel": "確認コード"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "pattern-digits",
+      "descriptor": {
+        "type": "text",
+        "name": "authcode",
+        "pattern": "[0-9]{6}"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "mfa-token",
+      "descriptor": {
+        "type": "text",
+        "name": "mfa_token",
+        "maxLength": 6
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "passcode-en",
+      "descriptor": {
+        "type": "password",
+        "name": "passcode",
+        "maxLength": 6
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "sms-code",
+      "descriptor": {
+        "type": "text",
+        "name": "sms_code",
+        "inputMode": "numeric",
+        "maxLength": 6
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    }
+  ],
+  "negative": [
+    {
+      "id": "login-password",
+      "descriptor": {
+        "type": "password",
+        "name": "password",
+        "label": "パスワード"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "username",
+      "descriptor": {
+        "type": "text",
+        "name": "username",
+        "label": "ユーザー名"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "email-type",
+      "descriptor": {
+        "type": "email",
+        "name": "mail"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "search-box",
+      "descriptor": {
+        "type": "text",
+        "name": "search",
+        "placeholder": "検索"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "zip-code",
+      "descriptor": {
+        "type": "text",
+        "name": "zip_code",
+        "maxLength": 7
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      },
+      "note": "code の語は当たるが郵便番号の減点で落ちる"
+    },
+    {
+      "id": "new-password-autocomplete",
+      "descriptor": {
+        "type": "password",
+        "name": "pw1",
+        "autocomplete": "new-password"
+      },
+      "context": {
+        "fillableFieldCount": 1,
+        "hasIdentityField": false
+      },
+      "note": "autocomplete が明示されていれば1項目だけでも除外"
+    },
+    {
+      "id": "username-only-step",
+      "descriptor": {
+        "type": "text",
+        "name": "username",
+        "label": "ユーザーID"
+      },
+      "context": {
+        "fillableFieldCount": 1,
+        "hasIdentityField": true
+      },
+      "note": "ユーザー名だけを入れる画面。1項目でも identity の減点は打ち消さない"
+    },
+    {
+      "id": "captcha",
+      "descriptor": {
+        "type": "text",
+        "name": "captcha_code",
+        "maxLength": 6
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "credit-card-cvv",
+      "descriptor": {
+        "type": "text",
+        "name": "cvv",
+        "label": "セキュリティコード",
+        "maxLength": 4
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      },
+      "note": "CVVも「セキュリティコード」と呼ぶため、card/cvv の減点で必ず落とす"
+    },
+    {
+      "id": "coupon-code",
+      "descriptor": {
+        "type": "text",
+        "name": "coupon",
+        "label": "クーポンコード"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "already-filled",
+      "descriptor": {
+        "type": "text",
+        "name": "otp",
+        "value": "123456"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      },
+      "note": "入力済みの欄は上書きしない"
+    },
+    {
+      "id": "disabled",
+      "descriptor": {
+        "type": "text",
+        "name": "otp",
+        "disabled": true
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "invisible",
+      "descriptor": {
+        "type": "text",
+        "name": "otp",
+        "visible": false
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "hidden-type",
+      "descriptor": {
+        "type": "hidden",
+        "name": "otp"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "card-number",
+      "descriptor": {
+        "type": "text",
+        "name": "card_number",
+        "maxLength": 16
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "employee-code",
+      "descriptor": {
+        "type": "text",
+        "name": "employee_code"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      },
+      "note": "業務システムの社員コード欄。「code」の語だけでは通さない"
+    },
+    {
+      "id": "department-code-ja",
+      "descriptor": {
+        "type": "text",
+        "name": "bushocd",
+        "label": "部署コード"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      },
+      "note": "「コード」の語だけでは通さない"
+    },
+    {
+      "id": "language-code",
+      "descriptor": {
+        "type": "text",
+        "name": "lang_code"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "split-otp-single-digit",
+      "descriptor": {
+        "type": "text",
+        "name": "code-1",
+        "inputMode": "numeric",
+        "maxLength": 1
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      },
+      "note": "1桁ずつ分かれた入力UI。丸ごと入れる相手ではないので対象外"
+    },
+    {
+      "id": "card-expiry",
+      "descriptor": {
+        "type": "text",
+        "name": "expiry_code",
+        "maxLength": 5
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    },
+    {
+      "id": "invite-code",
+      "descriptor": {
+        "type": "text",
+        "name": "invite_code"
+      },
+      "context": {
+        "fillableFieldCount": 3,
+        "hasIdentityField": true
+      }
+    }
+  ]
+}
