@@ -87,6 +87,13 @@ class NormalizeTest(unittest.TestCase):
         from code_extractor import normalize
         self.assertNotIn("999999", normalize("<script>var x='999999';</script><p>認証コード 111222</p>"))
 
+    def test_entities_are_unescaped_without_tags(self):
+        """タグが無くても実体参照は戻す (Gmail APIの snippet 対策)。
+        Swift版 testNormalizeUnescapesEntities と同じ期待値にすること。"""
+        from code_extractor import normalize
+        self.assertEqual("A&B", normalize("A&amp;B"))
+        self.assertEqual("認証コード 123456", normalize("認証コード&nbsp;123456"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

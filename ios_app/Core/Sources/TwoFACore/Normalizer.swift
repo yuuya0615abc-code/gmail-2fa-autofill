@@ -10,7 +10,11 @@ public enum Normalizer {
     public static func normalize(_ text: String) -> String {
         guard !text.isEmpty else { return "" }
         var s = stripHTML(text)
+        // 実体参照はタグが無くても戻す。Gmail APIの snippet は
+        // タグを含まないのに `&nbsp;` などが残っている形式のため。
+        s = unescapeEntities(s)
         // precomposedStringWithCompatibilityMapping == NFKC
+        // (ここで NBSP も半角スペースに変換される)
         s = s.precomposedStringWithCompatibilityMapping
         s = Self.whitespaceRuns.stringByReplacingMatches(
             in: s,
@@ -31,7 +35,7 @@ public enum Normalizer {
             range: NSRange(location: 0, length: (s as NSString).length),
             withTemplate: " "
         )
-        return unescapeEntities(s)
+        return s
     }
 
     /// HTML実体参照のうち、認証コードメールで実際に見かけるものだけを戻す。
@@ -42,7 +46,8 @@ public enum Normalizer {
 
         var s = text
         let named: [(String, String)] = [
-            ("&nbsp;", " "),
+            // Python の html.unescape と揃えて NBSP に戻す (直後のNFKCで半角スペースになる)
+            ("&nbsp;", "\u{00A0}"),
             ("&lt;", "<"),
             ("&gt;", ">"),
             ("&quot;", "\""),

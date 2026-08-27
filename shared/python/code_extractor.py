@@ -107,20 +107,25 @@ def strip_html(text: str) -> str:
     if not _LOOKS_LIKE_HTML_RE.search(text):
         return text
     text = _SCRIPT_STYLE_RE.sub(" ", text)
-    text = _TAG_RE.sub(" ", text)
-    return html.unescape(text)
+    return _TAG_RE.sub(" ", text)
 
 
 def normalize(text: str) -> str:
     """抽出前の正規化。
 
     - HTMLタグを除去
-    - NFKC正規化 (全角英数字「１２３４５６」→「123456」、全角コロン「：」→「:」)
+    - 実体参照を戻す (&amp; → &、&nbsp; → NBSP)
+    - NFKC正規化 (全角英数字「１２３４５６」→「123456」、全角コロン「：」→「:」、
+      NBSP → 半角スペース)
     - 連続する空白・改行を半角スペース1個に畳む (キーワードとの距離を数えやすくするため)
+
+    実体参照はタグが無くても戻す。Gmail APIの snippet は
+    タグを含まないのに `&nbsp;` などが残っている形式のため。
     """
     if not text:
         return ""
     text = strip_html(text)
+    text = html.unescape(text)
     text = unicodedata.normalize("NFKC", text)
     return _WS_RE.sub(" ", text).strip()
 
