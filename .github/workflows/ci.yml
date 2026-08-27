@@ -80,6 +80,23 @@ jobs:
             -project ios_app/TwoFAAutofill.xcodeproj \
             -scheme TwoFAAutofill \
             -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
+
+      - name: 成果物の中身を確認
+        # Safari拡張のリソースが .appex のルートに置かれているかを見る。
+        # ここが Resources/ 配下になると CFBundle がバンドル形式を誤認して壊れる。
+        run: |
+          APP="build/Build/Products/Debug-iphonesimulator/TwoFAAutofill.app"
+          APPEX="$APP/PlugIns/SafariExtension.appex"
+          echo "--- $APP ---"
+          ls -1 "$APP"
+          echo "--- $APPEX ---"
+          ls -1 "$APPEX"
+          test -f "$APPEX/manifest.json"    || { echo "manifest.json が .appex のルートにありません"; exit 1; }
+          test -f "$APPEX/content.js"       || { echo "content.js が .appex のルートにありません"; exit 1; }
+          test -f "$APPEX/Info.plist"       || { echo "Info.plist がありません"; exit 1; }
+          test ! -d "$APPEX/Resources"      || { echo "Resources/ ディレクトリが残っています(バンドル形式を誤認させる)"; exit 1; }
+          echo "OK: Safari拡張のリソース配置は正しい"

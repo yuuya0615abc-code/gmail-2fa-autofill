@@ -64,10 +64,14 @@ targets:
       - path: SafariExtension
         excludes:
           - Resources
-      # Web拡張のリソースはフォルダ参照で丸ごとバンドルに入れる
-      # (manifest.json からの相対パスを保つ必要があるため)
+      # Web拡張のリソースは .appex の**ルート**に個別配置する。
+      # `type: folder` にすると Resources という名前のディレクトリが
+      # バンドル直下にできてしまい、CFBundle が旧形式バンドル
+      # (Resources/Info.plist を探すレイアウト) と誤認して
+      # ValidateEmbeddedBinary が "Couldn't load Info dictionary" で落ちる。
+      # Safari も manifest.json をルートに期待するため、これで正しい。
       - path: SafariExtension/Resources
-        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: jp.yuuya.twofa.SafariExtension
