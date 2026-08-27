@@ -1,0 +1,85 @@
+# Windows上で開発し、ビルドと検証はここ(macOSランナー)で行うためのCI。
+# Mac実機を持たずにiOSアプリを作れるかを担保するのが目的。
+#
+# 【費用】GitHub Actions は **publicリポジトリなら実行時間は無料**(macOSランナーを含む)。
+# ただしこのリポジトリを private に切り替えると macOS は通常の10倍の分数を消費し、
+# 無料枠(月2,000分)をすぐ使い切って課金対象になる。**private化しないこと。**
+# 料金体系は変わるため、迷ったら着手時点のGitHubの最新条件を確認すること。
+#
+# 署名(Apple Developer Program / $99年)はシミュレータ向けビルドには不要。
+# 実機配布(TestFlight)を始める段階で初めて必要になる。
+
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+# 同じブランチに続けてpushしたら古い実行は打ち切る(実行時間の節約)
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+
+  shared-engine:
+    name: 共通エンジン (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 抽出エンジンのテスト
+        run: python shared/python/test_code_extractor.py
+
+      - name: shared/ の複製が最新か確認
+        # 各プラットフォームのリソースは shared/ からの自動生成物。
+        # コピー側だけを編集してしまう事故をここで止める。
+        run: python scripts/sync_shared.py --check
+
+  swift-core:
+    name: 抽出エンジン (Swift)
+    needs: shared-engine
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: バージョン確認
+        run: |
+          swift --version
+          xcodebuild -version
+
+      - name: Swift版のテスト(Pythonと同じ共通コーパスを回す)
+        run: swift test --package-path ios_app/Core
+
+  ios-build:
+    name: iOSアプリのビルド
+    needs: swift-core
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: XcodeGen を導入
+        run: brew install xcodegen
+
+      - name: Xcodeプロジェクトを生成
+        # .xcodeproj はGit管理せず、毎回ここで作る
+        run: xcodegen generate --spec ios_app/project.yml --project ios_app
+
+      - name: シミュレータ向けにビルド(署名なし)
+        run: |
+          xcodebuild build \
+            -project ios_app/TwoFAAutofill.xcodeproj \
+            -scheme TwoFAAutofill \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""

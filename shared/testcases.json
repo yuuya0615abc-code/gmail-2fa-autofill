@@ -1,0 +1,256 @@
+{
+  "_comment": "共通テストコーパス。Python/Kotlin/Swift/JS の全実装がこのファイルを読んで同じ結果になること。本文はすべて創作。",
+  "generic": {
+    "positive": [
+      {
+        "id": "jp-plain",
+        "subject": "",
+        "body": "認証コードは 123456 です。このコードを画面に入力してください。",
+        "expected": "123456"
+      },
+      {
+        "id": "jp-colon",
+        "subject": "",
+        "body": "確認コード: 8241",
+        "expected": "8241"
+      },
+      {
+        "id": "jp-quoted-symbol",
+        "subject": "",
+        "body": "お客様の認証コードは「nx!89n」です。",
+        "expected": "nx!89n"
+      },
+      {
+        "id": "jp-otp-with-ttl",
+        "subject": "【Example Bank】ワンタイムパスワードのお知らせ",
+        "body": "ワンタイムパスワード：482913\n有効期限は10分です。",
+        "expected": "482913"
+      },
+      {
+        "id": "jp-fullwidth",
+        "subject": "",
+        "body": "２段階認証コードは １２３４５６ です。",
+        "expected": "123456"
+      },
+      {
+        "id": "jp-code-before",
+        "subject": "",
+        "body": "931482\nこちらが認証コードです。",
+        "expected": "931482"
+      },
+      {
+        "id": "jp-subject-only",
+        "subject": "認証コード 552418 / Example サービス",
+        "body": "本文は表示されません",
+        "expected": "552418"
+      },
+      {
+        "id": "jp-passcode",
+        "subject": "",
+        "body": "パスコード = 7Q4M2B",
+        "expected": "7Q4M2B"
+      },
+      {
+        "id": "en-google-style",
+        "subject": "",
+        "body": "Your verification code is 285719",
+        "expected": "285719"
+      },
+      {
+        "id": "en-security-code",
+        "subject": "",
+        "body": "Microsoft account security code: 4729183",
+        "expected": "4729183"
+      },
+      {
+        "id": "en-onetime",
+        "subject": "",
+        "body": "One-time passcode: A7B2C9. Do not share it with anyone.",
+        "expected": "A7B2C9"
+      },
+      {
+        "id": "en-otp-short",
+        "subject": "",
+        "body": "OTP 5566 is valid for 5 minutes.",
+        "expected": "5566"
+      },
+      {
+        "id": "en-code-is",
+        "subject": "",
+        "body": "Hi, your code is 640912. Thanks!",
+        "expected": "640912"
+      },
+      {
+        "id": "html-body",
+        "subject": "",
+        "body": "<html><body><p>認証コード</p><b>337914</b></body></html>",
+        "expected": "337914"
+      },
+      {
+        "id": "jp-multi-code",
+        "subject": "",
+        "body": "認証コード 111111 は失効しました。新しい認証コード 222222 を入力してください。",
+        "expected": "222222"
+      },
+      {
+        "id": "jp-keyword-far",
+        "subject": "",
+        "body": "認証コード\nこの度はご利用ありがとうございます。以下をご入力ください。 456789",
+        "expected": "456789"
+      },
+      {
+        "id": "jp-member-no-nearby",
+        "subject": "",
+        "body": "認証コードは 778899 です。会員番号 12345678 はコードではありません。",
+        "expected": "778899"
+      },
+      {
+        "id": "jp-money-nearby",
+        "subject": "",
+        "body": "確認コード 445566 / ご請求金額 12,800 円",
+        "expected": "445566"
+      },
+      {
+        "id": "html-table",
+        "subject": "",
+        "body": "<table><tr><td>ワンタイムパスワード</td><td>  508312  </td></tr></table>",
+        "expected": "508312"
+      },
+      {
+        "id": "jp-hyphenated",
+        "subject": "",
+        "body": "認証コードは 482-913 です。",
+        "expected": "482-913"
+      },
+      {
+        "id": "en-long-body",
+        "subject": "",
+        "body": "Hi,\nSomeone requested a sign-in code for your account.\nYour verification code is 921004.\nIf this wasn't you, visit https://example.com/security/558899 immediately.\nOrder #44881234",
+        "expected": "921004"
+      }
+    ],
+    "negative": [
+      {
+        "id": "neg-order",
+        "subject": "",
+        "body": "ご注文ありがとうございます。注文番号 12345678 の発送が完了しました。",
+        "expected": null
+      },
+      {
+        "id": "neg-date",
+        "subject": "",
+        "body": "会議は2026年08月27日 14:30 から開催します。",
+        "expected": null
+      },
+      {
+        "id": "neg-money",
+        "subject": "",
+        "body": "今月のご請求金額は 12,800 円です。",
+        "expected": null
+      },
+      {
+        "id": "neg-notice",
+        "subject": "",
+        "body": "パスワードの変更が完了しました。心当たりがない場合はサポートへご連絡ください。",
+        "expected": null
+      },
+      {
+        "id": "neg-inquiry",
+        "subject": "",
+        "body": "お問い合わせ番号 987654 を控えてください。",
+        "expected": null
+      },
+      {
+        "id": "neg-ttl-only",
+        "subject": "",
+        "body": "認証コードの有効期限は10分です。時間内に入力してください。",
+        "expected": null
+      },
+      {
+        "id": "neg-url",
+        "subject": "",
+        "body": "確認コードの再発行は https://example.com/reset/998877 から行えます。",
+        "expected": null
+      },
+      {
+        "id": "neg-phone",
+        "subject": "",
+        "body": "認証コードが届かない場合は 03-1234-5678 までお問い合わせください。",
+        "expected": null
+      },
+      {
+        "id": "neg-marketing",
+        "subject": "",
+        "body": "夏のキャンペーン実施中!最大 50 %OFF、2026年8月31日まで。",
+        "expected": null
+      },
+      {
+        "id": "truncated-notif",
+        "subject": "",
+        "body": "【Example】2段階認証 認証コード 806",
+        "expected": null
+      },
+      {
+        "id": "neg-points",
+        "subject": "",
+        "body": "【Example】ポイント確認コードのお知らせ 保有ポイント 3500 pt",
+        "expected": null
+      },
+      {
+        "id": "neg-postal",
+        "subject": "",
+        "body": "認証コード送付先: 〒123-4567 東京都千代田区",
+        "expected": null
+      },
+      {
+        "id": "neg-letters-only",
+        "subject": "",
+        "body": "Your verification code is ABCDEF",
+        "expected": null
+      },
+      {
+        "id": "neg-login-notice",
+        "subject": "",
+        "body": "アカウントに新しいデバイスからログインがありました。",
+        "expected": null
+      },
+      {
+        "id": "neg-short-code-with-ttl",
+        "subject": "",
+        "body": "認証コード: 300 有効期限 5分",
+        "expected": null
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "rule-sender-match",
+      "rule": {
+        "id": "my-portal",
+        "name": "テスト用ポータル",
+        "senderMatch": "noreply@example\\.com",
+        "codePattern": "アクセスキー\\[(.+?)\\]",
+        "codeGroup": 1
+      },
+      "sender": "noreply@example.com",
+      "subject": "ログイン",
+      "body": "アクセスキー[ZZ9-88] を入力してください。",
+      "expected": "ZZ9-88",
+      "expectedSource": "rule"
+    },
+    {
+      "id": "rule-sender-mismatch-falls-back-to-generic",
+      "rule": {
+        "id": "my-portal",
+        "senderMatch": "noreply@example\\.com",
+        "codePattern": "アクセスキー\\[(.+?)\\]",
+        "codeGroup": 1
+      },
+      "sender": "other@example.org",
+      "subject": "",
+      "body": "認証コードは 445566 です。",
+      "expected": "445566",
+      "expectedSource": "generic"
+    }
+  ]
+}

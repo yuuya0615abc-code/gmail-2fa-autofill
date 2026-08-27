@@ -1,0 +1,7 @@
+# Windows で編集し macOS/Linux のCIでビルドするため、改行はLFに固定する。
+# 特に .yml は `run: |` のシェルスクリプト中の行継続(\)が CR で壊れるため重要。
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary

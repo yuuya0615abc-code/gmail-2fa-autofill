@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "2FA code extraction rules",
+  "description": "ユーザー定義のサイト別抽出ルール。config.json の rules 配列にこの形式で書く。",
+  "type": "object",
+  "properties": {
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "codePattern"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "一意なID。拡張機能/アプリ側と対応させる"
+          },
+          "name": {
+            "type": "string",
+            "description": "画面表示用の名前"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "senderMatch": {
+            "type": "string",
+            "description": "送信元アドレスに対する正規表現(部分一致)。省略時は全メール対象"
+          },
+          "subjectMatch": {
+            "type": "string",
+            "description": "件名に対する正規表現(部分一致)。省略可"
+          },
+          "codePattern": {
+            "type": "string",
+            "description": "コードを取り出す正規表現。codeGroup 番目のグループがコード"
+          },
+          "codeGroup": {
+            "type": "integer",
+            "default": 1
+          },
+          "ttlSeconds": {
+            "type": "integer",
+            "default": 300,
+            "description": "取得したコードを有効とみなす秒数"
+          },
+          "siteUrlMatch": {
+            "type": "string",
+            "description": "自動入力を許可するサイトURLの正規表現。ブラウザ拡張側で使う"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "_comment": "汎用検出の辞書。会社/サービス固有の設定は config.json 側の rules に書くこと。",
+  "generic": {
+    "windowAfter": 60,
+    "windowBefore": 30,
+    "distancePenaltyPerChars": 10,
+    "minScore": 14,
+    "prefixBonus": 3,
+    "prefixChars": [
+      ":",
+      "：",
+      "=",
+      "は",
+      "が"
+    ],
+    "keywords": [
+      {
+        "regex": "ワンタイムパスワード",
+        "weight": 10
+      },
+      {
+        "regex": "ワンタイムコード",
+        "weight": 10
+      },
+      {
+        "regex": "認証コード",
+        "weight": 10
+      },
+      {
+        "regex": "確認コード",
+        "weight": 10
+      },
+      {
+        "regex": "本人確認コード",
+        "weight": 10
+      },
+      {
+        "regex": "セキュリティコード",
+        "weight": 9
+      },
+      {
+        "regex": "検証コード",
+        "weight": 9
+      },
+      {
+        "regex": "認証番号",
+        "weight": 9
+      },
+      {
+        "regex": "確認番号",
+        "weight": 8
+      },
+      {
+        "regex": "認証キー",
+        "weight": 8
+      },
+      {
+        "regex": "パスコード",
+        "weight": 8
+      },
+      {
+        "regex": "[二2]段階認証",
+        "weight": 7
+      },
+      {
+        "regex": "(?i)one[ \\-]?time[ \\-]?(?:password|passcode|code)",
+        "weight": 10
+      },
+      {
+        "regex": "(?i)verification code",
+        "weight": 10
+      },
+      {
+        "regex": "(?i)authentication code",
+        "weight": 10
+      },
+      {
+        "regex": "(?i)security code",
+        "weight": 9
+      },
+      {
+        "regex": "(?i)confirmation code",
+        "weight": 9
+      },
+      {
+        "regex": "(?i)(?:login|log in|sign[ \\-]?in) code",
+        "weight": 9
+      },
+      {
+        "regex": "(?i)access code",
+        "weight": 7
+      },
+      {
+        "regex": "(?i)passcode",
+        "weight": 8
+      },
+      {
+        "regex": "(?i)(?<![A-Za-z])OTP(?![A-Za-z])",
+        "weight": 8
+      },
+      {
+        "regex": "(?i)(?<![A-Za-z0-9])2FA(?![A-Za-z0-9])",
+        "weight": 7
+      },
+      {
+        "regex": "(?i)code is",
+        "weight": 8
+      }
+    ],
+    "candidates": [
+      {
+        "id": "quoted",
+        "regex": "[「『【\\\"'\\[]\\s*([^\\s「」『』【】\\\"'\\[\\]]{4,12})\\s*[」』】\\\"'\\]]",
+        "weight": 12,
+        "requireDigit": true
+      },
+      {
+        "id": "digits6",
+        "regex": "(?<![0-9])([0-9]{6})(?![0-9])",
+        "weight": 10
+      },
+      {
+        "id": "digits4to8",
+        "regex": "(?<![0-9])([0-9]{4,8})(?![0-9])",
+        "weight": 7
+      },
+      {
+        "id": "alnumMixed",
+        "regex": "(?<![A-Za-z0-9])([A-Za-z0-9]{4,10})(?![A-Za-z0-9])",
+        "weight": 7,
+        "requireDigit": true,
+        "requireLetter": true
+      },
+      {
+        "id": "symbolToken",
+        "regex": "(?<![A-Za-z0-9!#$%&*+._@?~^-])([A-Za-z0-9][A-Za-z0-9!#$%&*+._@?~^-]{3,11})(?![A-Za-z0-9!#$%&*+._@?~^-])",
+        "weight": 4,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    ],
+    "rejectSpans": [
+      {
+        "id": "url",
+        "regex": "(?i)https?://\\S+"
+      },
+      {
+        "id": "email",
+        "regex": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
+      },
+      {
+        "id": "duration",
+        "regex": "[0-9][0-9,]*\\s*(?:分|秒|時間|日間|日|回|件|人|個|通|枚|点|%|％|pt|ポイント|マイル)"
+      },
+      {
+        "id": "money",
+        "regex": "(?:¥|￥|\\$)\\s*[0-9][0-9,]*|[0-9][0-9,]*\\s*円"
+      },
+      {
+        "id": "date",
+        "regex": "[0-9]{2,4}\\s*[/年\\-]\\s*[0-9]{1,2}\\s*[/月\\-]\\s*[0-9]{1,2}"
+      },
+      {
+        "id": "yearAlone",
+        "regex": "(?:19|20)[0-9]{2}\\s*年"
+      },
+      {
+        "id": "time",
+        "regex": "[0-9]{1,2}\\s*[:：時]\\s*[0-9]{2}"
+      },
+      {
+        "id": "phone",
+        "regex": "0[0-9]{1,3}-[0-9]{2,4}-[0-9]{3,4}"
+      },
+      {
+        "id": "refNumber",
+        "regex": "(?:注文番号|お問い合わせ番号|問合せ番号|会員番号|受付番号|お客様番号|伝票番号|管理番号|整理番号|申込番号)\\s*[:：はが]?\\s*\\S+"
+      },
+      {
+        "id": "version",
+        "regex": "(?i)(?:ver\\.?|version)\\s*[0-9][0-9.]*"
+      },
+      {
+        "id": "points",
+        "regex": "(?i)(?:ポイント|マイル|残高|保有)\\s*[:：はが]?\\s*[0-9][0-9,]*"
+      },
+      {
+        "id": "postalCode",
+        "regex": "〒?\\s*[0-9]{3}-[0-9]{4}"
+      }
+    ]
+  }
+}

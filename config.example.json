@@ -1,15 +1,31 @@
 {
-  "_comment": "このファイルを config.json という名前でコピーし、自分の環境に合わせて編集してください。config.json はGitにコミットされません。",
-  "services": {
-    "system1": {
-      "name": "サービス1の表示名(例: 社内ポータル)",
-      "sender_email": "noreply@example.com",
-      "code_pattern": "認証コード[は:\\s]*[「\"]?([A-Za-z0-9]+)[」\"]?"
+  "_comment": [
+    "このファイルを config.json という名前でコピーして編集する。config.json はGitにコミットされない。",
+    "設定を1件も書かなくても 'auto'(汎用検出) が直近のメールからコードを探すので、まずは何も書かずに試すこと。",
+    "汎用検出が外すサイトだけ rules に1件足す。形式は shared/rules.schema.json を参照。"
+  ],
+  "rules": [
+    {
+      "id": "example-portal",
+      "name": "サンプル: 社内ポータル",
+      "enabled": false,
+      "senderMatch": "noreply@example\\.com",
+      "codePattern": "認証コードは[「\"](.+?)[」\"]です",
+      "codeGroup": 1,
+      "ttlSeconds": 300,
+      "siteUrlMatch": "^https://portal\\.example\\.com/"
     },
-    "system2": {
-      "name": "サービス2の表示名",
-      "sender_email": "auth@example.org",
-      "code_pattern": "ワンタイムパスワード[::]\\s*(\\d{4,8})"
+    {
+      "id": "example-numeric",
+      "name": "サンプル: 数字6桁だけのサービス",
+      "enabled": false,
+      "senderMatch": "auth@example\\.org",
+      "subjectMatch": "ワンタイム",
+      "codePattern": "(?<![0-9])([0-9]{6})(?![0-9])",
+      "codeGroup": 1,
+      "ttlSeconds": 300
     }
-  }
+  ],
+  "_legacy_comment": "旧形式(services)も読み込める。既存の config.json はそのまま動く。",
+  "services": {}
 }

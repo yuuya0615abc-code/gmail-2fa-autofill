@@ -1,0 +1,92 @@
+# XcodeGen のプロジェクト定義。
+#
+# .xcodeproj はここから生成するため Git管理しない (Windows上でXcodeを使わずに
+# 開発できるようにするのが目的)。生成コマンド:
+#
+#   xcodegen generate --spec ios_app/project.yml --project ios_app
+#
+# CI (.github/workflows/ci.yml) が macOSランナー上でこれを実行してビルドする。
+
+name: TwoFAAutofill
+
+options:
+  bundleIdPrefix: jp.yuuya.twofa
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    # 署名は配布時にのみ必要。CIのシミュレータビルドでは
+    # コマンドラインから CODE_SIGNING_ALLOWED=NO を渡して無効化する。
+    CODE_SIGN_STYLE: Automatic
+
+packages:
+  TwoFACore:
+    path: Core
+
+targets:
+
+  TwoFAAutofill:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - package: TwoFACore
+        product: TwoFACore
+      - target: SafariExtension
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: jp.yuuya.twofa
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: 2段階認証
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        # 標準の暗号化(HTTPS/Keychain)しか使わないため輸出コンプライアンス申告は不要
+        ITSAppUsesNonExemptEncryption: false
+
+  SafariExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SafariExtension
+        excludes:
+          - Resources
+      # Web拡張のリソースはフォルダ参照で丸ごとバンドルに入れる
+      # (manifest.json からの相対パスを保つ必要があるため)
+      - path: SafariExtension/Resources
+        type: folder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: jp.yuuya.twofa.SafariExtension
+    info:
+      path: SafariExtension/Info.plist
+      properties:
+        CFBundleDisplayName: 2段階認証 自動入力
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+
+schemes:
+  TwoFAAutofill:
+    build:
+      targets:
+        TwoFAAutofill: all
+    run:
+      config: Debug
+    archive:
+      config: Release

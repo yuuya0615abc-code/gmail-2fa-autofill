@@ -11,3 +11,9 @@ __pycache__/
 
 # ローカル設定
 .claude/
+
+# iOS (XcodeGenで生成するためGit管理しない)
+ios_app/*.xcodeproj/
+ios_app/**/.build/
+ios_app/**/*.xcworkspace/
+.DS_Store
